@@ -21,7 +21,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - name: Download latest encrypted staging backup
-        run: curl --fail-with-body -H "Authorization: Bearer $BACKUP_DOWNLOAD_TOKEN" "$BACKUP_DOWNLOAD_URL" -o /tmp/quantum-room.dump && curl --fail-with-body -H "Authorization: Bearer $BACKUP_DOWNLOAD_TOKEN" "$BACKUP_DOWNLOAD_URL.json" -o /tmp/quantum-room.dump.json
+        run: |
+          curl --fail-with-body -H "Authorization: Bearer $BACKUP_DOWNLOAD_TOKEN" \
+            "$BACKUP_DOWNLOAD_URL" -o /tmp/quantum-room.dump
+          curl --fail-with-body -H "Authorization: Bearer $BACKUP_DOWNLOAD_TOKEN" \
+            "$BACKUP_DOWNLOAD_URL.json" -o /tmp/quantum-room.dump.json
         env:
           BACKUP_DOWNLOAD_TOKEN: ${{ secrets.BACKUP_DOWNLOAD_TOKEN }}
           BACKUP_DOWNLOAD_URL: ${{ secrets.BACKUP_DOWNLOAD_URL }}

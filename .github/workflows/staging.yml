@@ -26,6 +26,9 @@ jobs:
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ inputs.image_tag }}
       - name: Deploy through staging provider
-        run: curl --fail-with-body --retry 3 -X POST "${{ secrets.STAGING_DEPLOY_HOOK }}" -H 'Content-Type: application/json' --data '{"image":"ghcr.io/${{ github.repository }}:${{ inputs.image_tag }}"}'
+        run: |
+          curl --fail-with-body --retry 3 -X POST "${{ secrets.STAGING_DEPLOY_HOOK }}" \
+            -H 'Content-Type: application/json' \
+            --data '{"image":"ghcr.io/${{ github.repository }}:${{ inputs.image_tag }}"}'
       - name: Verify staging health
         run: curl --fail-with-body --retry 12 --retry-delay 10 "${{ vars.STAGING_URL }}/api/health/ready"
