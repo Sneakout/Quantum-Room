@@ -1,0 +1,63 @@
+{
+  "name": "quantum-room-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
+    "db:preflight": "node --env-file=.env.local scripts/migration-preflight.mjs",
+    "db:backup": "node --env-file=.env.local scripts/database-backup.mjs",
+    "db:restore-drill": "node --env-file=.env.local scripts/database-restore-drill.mjs",
+    "ops:health": "node --env-file=.env.local scripts/check-operational-health.mjs",
+    "agents:worker": "node --env-file=.env.local scripts/agent-worker.mjs",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:transcript": "node --no-warnings --test --experimental-strip-types tests/transcript-quality.test.ts",
+    "test:entra": "node --no-warnings --test --experimental-strip-types tests/entra-graph.test.ts",
+    "test:google-workspace": "node --no-warnings --test --experimental-strip-types tests/google-workspace-api.test.ts",
+    "test:directory-mapping": "node --no-warnings --test --experimental-strip-types tests/directory-mapping.test.ts",
+    "test:agent-approval": "node --no-warnings --test --experimental-strip-types tests/agent-approval.test.ts",
+    "test:agent-audit": "node --no-warnings --test --experimental-strip-types tests/agent-audit.test.ts",
+    "test:access-control": "node --no-warnings --test --experimental-strip-types tests/access-control.test.ts",
+    "test:agent-access": "node --no-warnings --test --experimental-strip-types tests/agent-access.test.ts",
+    "test:security": "node --no-warnings --test --experimental-strip-types tests/security-core.test.ts tests/tenant-isolation.test.ts",
+    "test": "node --no-warnings --test --experimental-strip-types tests/*.test.ts"
+    ,"test:e2e": "playwright test"
+    ,"test:meeting-load": "node --env-file=.env.local scripts/meeting-load.mjs"
+    ,"test:meeting-load:30": "LOAD_PARTICIPANTS=30 node --env-file=.env.local scripts/meeting-load.mjs"
+    ,"test:meeting-load:60": "LOAD_PARTICIPANTS=60 node --env-file=.env.local scripts/meeting-load.mjs"
+    ,"test:meeting-load:100": "LOAD_PARTICIPANTS=100 node --env-file=.env.local scripts/meeting-load.mjs"
+    ,"test:intelligence-eval": "node --no-warnings --experimental-strip-types scripts/evaluate-intelligence.mjs"
+    ,"test:intelligence-eval:live": "node --env-file=.env.local --no-warnings --experimental-strip-types scripts/evaluate-intelligence.mjs --live --record"
+  },
+  "dependencies": {
+    "@livekit/components-react": "2.9.24",
+    "@livekit/components-styles": "1.2.0",
+    "@livekit/track-processors": "0.7.2",
+    "@node-saml/node-saml": "5.1.0",
+    "bcryptjs": "3.0.3",
+    "google-auth-library": "11.0.1",
+    "livekit-client": "2.21.0",
+    "livekit-server-sdk": "2.17.0",
+    "next": "16.3.0",
+    "postgres": "3.4.9",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@livekit/rtc-node": "0.13.33",
+    "@playwright/test": "1.62.1",
+    "@types/node": "26.2.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.3.0",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "postcss": "^8.5.10"
+  }
+}

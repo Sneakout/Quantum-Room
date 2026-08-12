@@ -1,0 +1,2 @@
+import { redirect } from "next/navigation";import { AppShell } from "@/components/app-shell";import { ActionWorkspace } from "@/components/action-workspace";import { getSession } from "@/lib/session";
+export default async function ActionsPage(){const session=await getSession();if(!session)redirect("/");return <AppShell displayName={session.displayName} role={session.role} organizationName={session.organizationName}><ActionWorkspace/></AppShell>}

@@ -1,0 +1,5 @@
+import assert from "node:assert/strict";import test from "node:test";import {applyMappingRules,flattenFields,getPath,transformValue} from "../lib/directory-mapping-core.ts";
+test("discovers nested provider fields",()=>{const fields=flattenFields({name:{fullName:"Ada"},organizations:[{title:"Lead"}]});assert.ok(fields.some(x=>x.path==="name.fullName"));assert.ok(fields.some(x=>x.path==="organizations"&&x.type==="array"))});
+test("reads nested and indexed values",()=>{assert.equal(getPath({organizations:[{title:"Lead"}]},"organizations.0.title"),"Lead")});
+test("applies transformations and reports required fields",()=>{const result=applyMappingRules({mail:"  ADA@EXAMPLE.COM "},[{sourcePath:"mail",targetPath:"identity.email",transform:"trim"},{sourcePath:"missing",targetPath:"profile.jobTitle",transform:"copy",required:true}]);assert.equal(result.mapped["identity.email"],"ADA@EXAMPLE.COM");assert.deepEqual(result.errors,["missing is required"])});
+test("supports provider mapping transforms",()=>{assert.equal(transformValue("ADA@EXAMPLE.COM","lowercase"),"ada@example.com");assert.equal(transformValue(["a","b"],"join",{separator:" / "}),"a / b")});

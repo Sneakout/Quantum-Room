@@ -1,0 +1,8 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {aggregateIntelligenceScores,evaluateBudgets,scoreIntelligenceCase} from "../lib/intelligence-evaluation.ts";
+
+const expected={type:"decision",title:"Move pilot to Monday",evidenceSegmentIds:["a"]};
+test("scores grounded evidence independently from title matching",()=>{const score=scoreIntelligenceCase({id:"grounded",expected:[expected]},{outcomes:[{...expected,evidenceSegmentIds:["wrong"]}]});assert.equal(score.itemPrecision,1);assert.equal(score.evidencePrecision,0)});
+test("counts unsupported outcomes as hallucinations",()=>{const score=scoreIntelligenceCase({id:"hallucination",expected:[],forbiddenClaims:["Cancel pilot"]},{outcomes:[{type:"decision",title:"Cancel pilot",evidenceSegmentIds:["a"]}]});assert.equal(score.hallucinations,1)});
+test("requires both sides of a contradiction in cited evidence",()=>{const score=scoreIntelligenceCase({id:"conflict",expected:[{type:"risk",title:"Budget conflict",evidenceSegmentIds:["a","b"]}],contradictions:[{leftSegmentId:"a",rightSegmentId:"b"}]},{outcomes:[{type:"risk",title:"Budget conflict",evidenceSegmentIds:["a"]}]});assert.equal(score.contradictionMisses,1)});
+test("release gate enforces quality cost and latency budgets",()=>{const metrics=aggregateIntelligenceScores([{caseId:"x",itemPrecision:1,itemRecall:1,itemF1:1,evidencePrecision:.5,hallucinations:1,contradictionMisses:1,latencyMs:50_000,estimatedCostUsd:.2}]);const gate=evaluateBudgets(metrics);assert.equal(gate.passed,false);assert.deepEqual(gate.failures,["evidence_precision","hallucinations","contradictions","latency","cost"])});

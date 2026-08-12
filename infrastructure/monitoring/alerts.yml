@@ -1,0 +1,28 @@
+groups:
+  - name: quantum-room
+    rules:
+      - alert: QuantumRoomUnavailable
+        expr: probe_success{service="quantum-room"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "Quantum Room readiness endpoint is unavailable"}
+      - alert: AgentQueueStalled
+        expr: quantum_room_agent_oldest_queue_seconds > 300
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Agent work has waited longer than five minutes"}
+      - alert: AgentLeaseExpired
+        expr: quantum_room_agent_stale_jobs > 0
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "One or more workers stopped heartbeating"}
+      - alert: IntelligenceFailureRateHigh
+        expr: rate(quantum_room_intelligence_failures_total[15m]) / clamp_min(rate(quantum_room_intelligence_runs_total[15m]), 1) > 0.05
+        for: 10m
+        labels: {severity: warning}
+        annotations: {summary: "More than 5% of intelligence runs are failing"}
+      - alert: BackupTooOld
+        expr: time() - quantum_room_last_successful_backup_timestamp > 90000
+        for: 15m
+        labels: {severity: critical}
+        annotations: {summary: "No successful database backup in 25 hours"}

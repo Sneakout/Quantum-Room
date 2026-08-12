@@ -1,0 +1,6 @@
+import assert from "node:assert/strict";import test from "node:test";import {decideMeetingAccess,mayUseOrganizationWideAgentData,requiresIdentifiedPrincipal} from "../lib/agent-access-core.ts";
+test("system runs cannot silently become an all-seeing principal",()=>assert.equal(requiresIdentifiedPrincipal(null),false));
+test("participants hosts and department admins are not organization-wide agent principals",()=>{for(const role of ["participant","host","department_admin"])assert.equal(mayUseOrganizationWideAgentData(role),false)});
+test("only owners and admins may use organization-wide agent data",()=>{assert.equal(mayUseOrganizationWideAgentData("owner"),true);assert.equal(mayUseOrganizationWideAgentData("admin"),true)});
+test("an unrelated user is denied a private meeting",()=>assert.equal(decideMeetingAccess({isAdministrator:false,isHost:false,isParticipant:false,hasActiveDelegation:false}),false));
+test("direct participation or explicit delegation grants access",()=>{assert.equal(decideMeetingAccess({isAdministrator:false,isHost:false,isParticipant:true,hasActiveDelegation:false}),true);assert.equal(decideMeetingAccess({isAdministrator:false,isHost:false,isParticipant:false,hasActiveDelegation:true}),true)});

@@ -1,0 +1,5 @@
+import assert from "node:assert/strict";import test from "node:test";import {canViewPrivateDirectory,navigationForRole} from "../lib/access-control.ts";
+test("participants receive only the smallest workspace",()=>assert.deepEqual(navigationForRole("participant"),["today","meetings","actions","memory","assistant","people"]));
+test("hosts do not receive organization administration",()=>{const nav=navigationForRole("host");assert.ok(nav.includes("insights"));assert.ok(!nav.includes("enterprise"));assert.ok(!nav.includes("approvals"))});
+test("only organization administrators receive agent administration",()=>{for(const role of ["participant","host","department_admin"] as const)assert.ok(!navigationForRole(role).includes("agents"));assert.ok(navigationForRole("admin").includes("agents"));assert.ok(navigationForRole("owner").includes("agents"))});
+test("private directory details are restricted",()=>{assert.equal(canViewPrivateDirectory("participant"),false);assert.equal(canViewPrivateDirectory("host"),false);assert.equal(canViewPrivateDirectory("department_admin"),false);assert.equal(canViewPrivateDirectory("admin"),true)});

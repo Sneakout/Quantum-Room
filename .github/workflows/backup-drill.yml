@@ -1,0 +1,20 @@
+name: Backup restore drill
+on:
+  schedule: [{cron: '17 2 * * 0'}]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  restore-drill:
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults: {run: {working-directory: frontend}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json}
+      - run: npm ci
+      - name: Download latest encrypted staging backup
+        run: curl --fail-with-body -H "Authorization: Bearer $BACKUP_DOWNLOAD_TOKEN" "$BACKUP_DOWNLOAD_URL" -o /tmp/quantum-room.dump && curl --fail-with-body -H "Authorization: Bearer $BACKUP_DOWNLOAD_TOKEN" "$BACKUP_DOWNLOAD_URL.json" -o /tmp/quantum-room.dump.json
+        env: {BACKUP_DOWNLOAD_TOKEN: '${{ secrets.BACKUP_DOWNLOAD_TOKEN }}', BACKUP_DOWNLOAD_URL: '${{ secrets.BACKUP_DOWNLOAD_URL }}'}
+      - run: node scripts/database-restore-drill.mjs /tmp/quantum-room.dump
+        env: {DATABASE_URL: '${{ secrets.STAGING_DATABASE_URL }}', RESTORE_DATABASE_URL: '${{ secrets.RESTORE_DRILL_DATABASE_URL }}'}

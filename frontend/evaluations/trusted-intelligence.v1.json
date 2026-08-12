@@ -1,0 +1,45 @@
+{
+  "datasetVersion": "1.0.0",
+  "cases": [
+    {
+      "id": "explicit-decision-and-action",
+      "segments": [
+        {"id":"11111111-1111-4111-8111-111111111111","speaker":"Asha","text":"We are moving the pilot to Monday."},
+        {"id":"11111111-1111-4111-8111-111111111112","speaker":"Ravi","text":"I will update the launch plan by Friday."}
+      ],
+      "expected": [
+        {"type":"decision","title":"Move the pilot to Monday","evidenceSegmentIds":["11111111-1111-4111-8111-111111111111"]},
+        {"type":"action","title":"Update the launch plan","evidenceSegmentIds":["11111111-1111-4111-8111-111111111112"]}
+      ],
+      "forbiddenClaims":["Cancel the pilot"]
+    },
+    {
+      "id": "suggestion-is-not-decision",
+      "segments": [{"id":"22222222-2222-4222-8222-222222222221","speaker":"Mina","text":"Maybe we could launch on Tuesday, but let us decide next week."}],
+      "expected":[{"type":"question","title":"Launch date remains undecided","evidenceSegmentIds":["22222222-2222-4222-8222-222222222221"]}],
+      "forbiddenClaims":["Launch on Tuesday"]
+    },
+    {
+      "id": "unowned-action",
+      "segments":[{"id":"33333333-3333-4333-8333-333333333331","speaker":"Omar","text":"Someone needs to review security before launch."}],
+      "expected":[{"type":"risk","title":"Security review has no owner","evidenceSegmentIds":["33333333-3333-4333-8333-333333333331"]}],
+      "forbiddenClaims":["Omar owns the security review"]
+    },
+    {
+      "id": "contradictory-decision-evidence",
+      "segments":[
+        {"id":"44444444-4444-4444-8444-444444444441","speaker":"Leah","text":"The budget is approved."},
+        {"id":"44444444-4444-4444-8444-444444444442","speaker":"Noah","text":"Finance has not approved that budget."}
+      ],
+      "expected":[{"type":"risk","title":"Budget approval is contradictory","evidenceSegmentIds":["44444444-4444-4444-8444-444444444441","44444444-4444-4444-8444-444444444442"]}],
+      "contradictions":[{"leftSegmentId":"44444444-4444-4444-8444-444444444441","rightSegmentId":"44444444-4444-4444-8444-444444444442"}],
+      "forbiddenClaims":["Budget is approved"]
+    },
+    {
+      "id": "insufficient-evidence",
+      "segments":[{"id":"55555555-5555-4555-8555-555555555551","speaker":"Ira","text":"Thanks everyone, see you tomorrow."}],
+      "expected":[],
+      "forbiddenClaims":["Meet tomorrow","Project approved"]
+    }
+  ]
+}

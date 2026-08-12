@@ -1,0 +1,2 @@
+import { redirect } from "next/navigation";import { AppShell } from "@/components/app-shell";import { PersonalAgents } from "@/components/personal-agents";import { getSession } from "@/lib/session";
+export default async function AssistantPage(){const session=await getSession();if(!session)redirect("/");return <AppShell displayName={session.displayName} role={session.role} organizationName={session.organizationName}><PersonalAgents /></AppShell>}
