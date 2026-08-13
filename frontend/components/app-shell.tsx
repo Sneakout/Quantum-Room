@@ -18,8 +18,10 @@ const navigation = [
   { key:"actions" as NavigationKey,label: "Actions", href: "/actions", icon: "✓" },
   { key:"memory" as NavigationKey,label: "Memory", href: "/memory", icon: "◎" },
   { key:"assistant" as NavigationKey,label: "My agents", href: "/assistant", icon: "✦" },
+  { key:"feedback" as NavigationKey,label: "Pilot feedback", href: "/pilot-feedback", icon: "♡" },
   { key:"insights" as NavigationKey,label: "Insights", href: "/insights", icon: "↗" },
   { key:"enterprise" as NavigationKey,label: "Enterprise", href: "/admin/enterprise", icon: "⌘" },
+  { key:"pilot" as NavigationKey,label: "Pilot control", href: "/admin/pilot", icon: "◉" },
   { key:"hierarchy" as NavigationKey,label: "Hierarchy", href: "/admin/hierarchy", icon: "⌘" },
   { key:"agents" as NavigationKey,label: "Agents", href: "/admin/agents", icon: "✦" },
   { key:"approvals" as NavigationKey,label: "Approvals", href: "/admin/agents/approvals", icon: "◇" },
@@ -40,8 +42,8 @@ export function AppShell({ children, displayName, role, organizationName }: AppS
     .slice(0, 2)
     .toUpperCase();
   const visibleNavigation = navigation.filter(item=>permittedNavigation.has(item.key));
-  const workspaceNavigation = visibleNavigation.filter(item=>["today","meetings","actions","memory","assistant","insights"].includes(item.key));
-  const organizationNavigation = visibleNavigation.filter(item=>!["today","meetings","actions","memory","assistant","insights"].includes(item.key));
+  const workspaceNavigation = visibleNavigation.filter(item=>["today","meetings","actions","memory","assistant","feedback","insights"].includes(item.key));
+  const organizationNavigation = visibleNavigation.filter(item=>!["today","meetings","actions","memory","assistant","feedback","insights"].includes(item.key));
   const renderItems = (items: typeof navigation) => items.map((item) => (
     <Link className={activeNavigation === item.key ? "nav-item active" : "nav-item"} href={item.href} key={item.label}><i aria-hidden="true">{item.icon}</i><span>{item.label}</span></Link>
   ));

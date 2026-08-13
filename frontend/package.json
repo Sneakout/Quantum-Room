@@ -5,12 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
-    "db:preflight": "node --env-file=.env.local scripts/migration-preflight.mjs",
-    "db:backup": "node --env-file=.env.local scripts/database-backup.mjs",
-    "db:restore-drill": "node --env-file=.env.local scripts/database-restore-drill.mjs",
-    "ops:health": "node --env-file=.env.local scripts/check-operational-health.mjs",
-    "agents:worker": "node --env-file=.env.local scripts/agent-worker.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "db:preflight": "node --env-file-if-exists=.env.local scripts/migration-preflight.mjs",
+    "db:backup": "node --env-file-if-exists=.env.local scripts/database-backup.mjs",
+    "db:restore-drill": "node --env-file-if-exists=.env.local scripts/database-restore-drill.mjs",
+    "ops:health": "node --env-file-if-exists=.env.local scripts/check-operational-health.mjs",
+    "agents:worker": "node --env-file-if-exists=.env.local scripts/agent-worker.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -25,12 +25,12 @@
     "test:security": "node --no-warnings --test --experimental-strip-types tests/security-core.test.ts tests/tenant-isolation.test.ts",
     "test": "node --no-warnings --test --experimental-strip-types tests/*.test.ts"
     ,"test:e2e": "playwright test"
-    ,"test:meeting-load": "node --env-file=.env.local scripts/meeting-load.mjs"
-    ,"test:meeting-load:30": "LOAD_PARTICIPANTS=30 node --env-file=.env.local scripts/meeting-load.mjs"
-    ,"test:meeting-load:60": "LOAD_PARTICIPANTS=60 node --env-file=.env.local scripts/meeting-load.mjs"
-    ,"test:meeting-load:100": "LOAD_PARTICIPANTS=100 node --env-file=.env.local scripts/meeting-load.mjs"
+    ,"test:meeting-load": "node --env-file-if-exists=.env.local scripts/meeting-load.mjs"
+    ,"test:meeting-load:30": "LOAD_PARTICIPANTS=30 node --env-file-if-exists=.env.local scripts/meeting-load.mjs"
+    ,"test:meeting-load:60": "LOAD_PARTICIPANTS=60 node --env-file-if-exists=.env.local scripts/meeting-load.mjs"
+    ,"test:meeting-load:100": "LOAD_PARTICIPANTS=100 node --env-file-if-exists=.env.local scripts/meeting-load.mjs"
     ,"test:intelligence-eval": "node --no-warnings --experimental-strip-types scripts/evaluate-intelligence.mjs"
-    ,"test:intelligence-eval:live": "node --env-file=.env.local --no-warnings --experimental-strip-types scripts/evaluate-intelligence.mjs --live --record"
+    ,"test:intelligence-eval:live": "node --env-file-if-exists=.env.local --no-warnings --experimental-strip-types scripts/evaluate-intelligence.mjs --live --record"
   },
   "dependencies": {
     "@livekit/components-react": "2.9.24",
