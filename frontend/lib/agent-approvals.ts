@@ -9,6 +9,7 @@ import {
   type Reversibility,
   type RiskLevel,
 } from "@/lib/agent-approval-policy";
+import { pilotAgentDecision, type PilotAgentMode } from "@/lib/pilot-safety";
 const json = (value: unknown) => JSON.parse(JSON.stringify(value));
 
 export async function isAgentEmergencyStopped(organizationId: string) {
@@ -44,6 +45,14 @@ type StepForApproval = {
 export async function authorizeAgentStep(step: StepForApproval) {
   const sql = getDatabase();
   if (await isAgentEmergencyStopped(step.organizationId)) return { state: "stopped" as const };
+  const [pilot] = await sql<Array<{ status: "setup"|"active"|"paused"|"completed"; mode: PilotAgentMode }>>`
+    SELECT status::text,agent_mode::text AS mode FROM organization_pilot_settings
+    WHERE organization_id=${step.organizationId}`;
+  const pilotDecision = pilot ? pilotAgentDecision({status:pilot.status,mode:pilot.mode,riskLevel:step.riskLevel}) : "policy";
+  if (pilotDecision === "deny") {
+    await recordAgentActivity({organizationId:step.organizationId,runId:step.runId,stepId:step.id,actorType:"system",eventType:"pilot.action_blocked",summary:"Pilot safety blocked a state-changing action",details:{riskLevel:step.riskLevel,mode:pilot?.mode,status:pilot?.status}});
+    return { state: "denied" as const };
+  }
   const [existing] = await sql<Array<{ id: string; status: string; expiresAt: Date }>>`
     SELECT id,status,expires_at AS "expiresAt" FROM agent_approval_requests
     WHERE step_id=${step.id} ORDER BY created_at DESC LIMIT 1`;
@@ -57,7 +66,7 @@ export async function authorizeAgentStep(step: StepForApproval) {
       reversibility,decision,approval_ttl_minutes AS "approvalTtlMinutes",priority
     FROM agent_approval_policies WHERE organization_id=${step.organizationId} AND active`;
   const policy = selectApprovalPolicy(policies, step);
-  const decision: ApprovalDecision = policy?.decision ?? defaultApprovalDecision(step);
+  const decision: ApprovalDecision = pilotDecision === "require_human" ? "require_human" : policy?.decision ?? defaultApprovalDecision(step);
   const ttl = policy?.approvalTtlMinutes ?? 60;
   const status = decision === "auto_approve" ? "auto_approved" : decision === "deny" ? "denied_by_policy" : "pending";
   const expiresAt = new Date(Date.now() + ttl * 60_000);
